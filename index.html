@@ -133,6 +133,8 @@ main{padding:26px 0 8px}
   -webkit-tap-highlight-color:transparent;
 }
 .btn:hover{background:#0b3029}
+.btn--soon{background:#e8dfcb;color:#7a6a48;border-color:#d8c9a8;box-shadow:none;cursor:default}
+.btn--soon:hover{background:#e8dfcb}
 .btn:active{transform:translateY(1px)}
 .btn svg{width:15px;height:15px;flex:none}
 .btn .free{color:var(--gold-soft)}
@@ -178,39 +180,39 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
 <main class="wrap">
 
   <article class="book">
-    <a class="cover cover--light" href="books/dalil-tarikh-watani.pdf" download="دليل-التاريخ-الوطني.pdf" tabindex="-1" aria-hidden="true">
+    <div class="cover cover--light" aria-hidden="true">
       <svg class="orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"/></svg>
       <span class="ct">دليل التاريخ<br>الوطني</span>
       <span class="cs">الترم كامل</span>
-    </a>
+    </div>
     <div class="head">
-      <h2><a href="books/dalil-tarikh-watani.pdf" download="دليل-التاريخ-الوطني.pdf">دليل التاريخ الوطني</a></h2>
+      <h2>دليل التاريخ الوطني</h2>
       <p class="sub">الصف الثاني الثانوي · الترم كامل</p>
     </div>
     <div class="body">
       <p class="desc">شرح مبسّط للمنهج كاملًا على ترتيب كتاب الوزارة: ست وحدات وأربعة وعشرون درسًا، مع التواريخ والمصطلحات والجداول وبنك أسئلة بإجاباته.</p>
-      <ul class="meta"><li>261 صفحة</li><li>مقاس A4</li><li>13.7 ميجابايت</li></ul>
-      <a class="btn" href="books/dalil-tarikh-watani.pdf" download="دليل-التاريخ-الوطني.pdf">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل <span class="free">مجانًا</span>
-      </a>
+      <ul class="meta"><li>261 صفحة</li><li>مقاس A4</li><li>نسخة جديدة قيد الإعداد</li></ul>
+      <span class="btn btn--soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        قريبًا
+      </span>
     </div>
   </article>
 
   <article class="book">
-    <a class="cover" href="books/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf" tabindex="-1" aria-hidden="true">
+    <a class="cover" href="https://github.com/moffr77/maktaba/releases/download/v1.0/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf" tabindex="-1" aria-hidden="true">
       <svg class="orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l3 4.5L20 9l-5 3.5L16.5 18 12 15.5 7.5 18 9 12.5 4 9l5-1.5z"/></svg>
       <span class="ct">التاريخ<br>الإسلامي</span>
       <span class="cs">من مكة إلى إستنبول</span>
     </a>
     <div class="head">
-      <h2><a href="books/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf">التاريخ الإسلامي</a></h2>
+      <h2><a href="https://github.com/moffr77/maktaba/releases/download/v1.0/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf">التاريخ الإسلامي</a></h2>
       <p class="sub">من مكة إلى إستنبول</p>
     </div>
     <div class="body">
       <p class="desc">من قبيلة في مكة إلى دولة تُعلن دستورًا في إستنبول: ثلاثة وعشرون فصلًا في ثمانية أبواب، والمصادر مذكورة في حواشي كل فصل.</p>
       <ul class="meta"><li>298 صفحة</li><li>PDF</li><li>3.8 ميجابايت</li></ul>
-      <a class="btn" href="books/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf">
+      <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
         تحميل <span class="free">مجانًا</span>
       </a>
@@ -218,19 +220,19 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
   </article>
 
   <article class="book">
-    <a class="cover" href="books/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf" tabindex="-1" aria-hidden="true">
+    <a class="cover" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf" tabindex="-1" aria-hidden="true">
       <svg class="orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 6.6C10.4 5.3 8.4 4.7 6 4.7v11.9c2.4 0 4.4.6 6 1.9 1.6-1.3 3.6-1.9 6-1.9V4.7c-2.4 0-4.4.6-6 1.9z"/><path d="M12 6.6v11.9"/></svg>
       <span class="ct">قصص<br>الأنبياء</span>
       <span class="cs">ما قصّه القرآن</span>
     </a>
     <div class="head">
-      <h2><a href="books/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf">قصص الأنبياء</a></h2>
+      <h2><a href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf">قصص الأنبياء</a></h2>
       <p class="sub">ما قصّه القرآن، وما سكت عنه</p>
     </div>
     <div class="body">
       <p class="desc">قصص الأنبياء كما وردت في القرآن، وما تركه النصّ للسكوت عنه، في قراءة متصلة تفرّق بين ما يقوله النصّ وما أضافه الرواة.</p>
       <ul class="meta"><li>443 صفحة</li><li>PDF</li><li>2.7 ميجابايت</li></ul>
-      <a class="btn" href="books/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf">
+      <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
         تحميل <span class="free">مجانًا</span>
       </a>
@@ -238,19 +240,19 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
   </article>
 
   <article class="book">
-    <a class="cover" href="books/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf" tabindex="-1" aria-hidden="true">
+    <a class="cover" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf" tabindex="-1" aria-hidden="true">
       <svg class="orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7-4.3-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.7-7 9-7 9z"/></svg>
       <span class="ct">قصص الحب<br>الشهيرة</span>
       <span class="cs">في العالم</span>
     </a>
     <div class="head">
-      <h2><a href="books/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf">قصص الحب الشهيرة في العالم</a></h2>
+      <h2><a href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf">قصص الحب الشهيرة في العالم</a></h2>
       <p class="sub">ثماني عشرة حكاية وحقيقتها</p>
     </div>
     <div class="body">
       <p class="desc">من إيزيس وأوزيريس إلى باولو وفرانشيسكا: ثماني عشرة حكاية في ستة أبواب، وكل حكاية مسبوقة بسطر يبيّن ما هي: أسطورة، أم حكاية أدبية، أم واقعة لها سند.</p>
       <ul class="meta"><li>163 صفحة</li><li>PDF</li><li>2.0 ميجابايت</li></ul>
-      <a class="btn" href="books/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf">
+      <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
         تحميل <span class="free">مجانًا</span>
       </a>
@@ -258,19 +260,19 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
   </article>
 
   <article class="book">
-    <a class="cover" href="books/idarat-aamal.pdf" download="إدارة-الأعمال.pdf" tabindex="-1" aria-hidden="true">
+    <a class="cover" href="https://github.com/moffr77/maktaba/releases/download/v1.0/idarat-aamal.pdf" download="إدارة-الأعمال.pdf" tabindex="-1" aria-hidden="true">
       <svg class="orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20V10h4v10zM10 20V5h4v15zM16 20v-7h4v7z"/></svg>
       <span class="ct">إدارة<br>الأعمال</span>
       <span class="cs">دليل عملي</span>
     </a>
     <div class="head">
-      <h2><a href="books/idarat-aamal.pdf" download="إدارة-الأعمال.pdf">إدارة الأعمال</a></h2>
+      <h2><a href="https://github.com/moffr77/maktaba/releases/download/v1.0/idarat-aamal.pdf" download="إدارة-الأعمال.pdf">إدارة الأعمال</a></h2>
       <p class="sub">دليل عملي لصاحب مشروع صغير</p>
     </div>
     <div class="body">
       <p class="desc">من فصل جيبك عن جيب المشروع إلى التكلفة والتسعير والتوسّع: خطوات وأرقام وأمثلة لمن يبدأ مشروعًا صغيرًا أو يديره بالفعل.</p>
       <ul class="meta"><li>298 صفحة</li><li>PDF</li><li>3.6 ميجابايت</li></ul>
-      <a class="btn" href="books/idarat-aamal.pdf" download="إدارة-الأعمال.pdf">
+      <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/idarat-aamal.pdf" download="إدارة-الأعمال.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
         تحميل <span class="free">مجانًا</span>
       </a>
