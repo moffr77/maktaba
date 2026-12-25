@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خمسة كتب — تحميل مجاني بصيغة PDF</title>
-<meta name="description" content="خمسة كتب كاملة بصيغة PDF، تُحمَّل مجانًا وبدون تسجيل: دليل التاريخ الوطني للثانوية العامة، والتاريخ الإسلامي، وقصص الأنبياء، وقصص الحب الشهيرة، وإدارة الأعمال.">
+<title>أربعة كتب — تحميل مجاني بصيغة PDF</title>
+<meta name="description" content="أربعة كتب كاملة بصيغة PDF، تُحمَّل مجانًا وبدون تسجيل: التاريخ الإسلامي، وقصص الأنبياء، وقصص الحب الشهيرة، وإدارة الأعمال.">
 <meta name="theme-color" content="#0f3b32">
 <meta property="og:type" content="website">
-<meta property="og:title" content="خمسة كتب — تحميل مجاني بصيغة PDF">
+<meta property="og:title" content="أربعة كتب — تحميل مجاني بصيغة PDF">
 <meta property="og:description" content="اضغط على أي كتاب لتحميله كاملًا بصيغة PDF. لا تسجيل، ولا بريد إلكتروني، ولا مقابل.">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:image" content="share.jpg">
@@ -113,6 +113,9 @@ main{padding:26px 0 8px}
 .btn:hover{background:#0b3029}
 .btn--soon{background:#e8dfcb;color:#7a6a48;border-color:#d8c9a8;box-shadow:none;cursor:default}
 .btn--soon:hover{background:#e8dfcb}
+.dl-note{margin:10px 0 0;font-size:.8rem;color:var(--muted);line-height:1.7}
+.dl-note a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.btn.is-loading{background:#2c5449;pointer-events:none}
 .btn:active{transform:translateY(1px)}
 .btn svg{width:15px;height:15px;flex:none}
 .btn .free{color:var(--gold-soft)}
@@ -147,7 +150,7 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
 
 <header class="wrap">
   <p class="eyebrow">مكتبة صغيرة</p>
-  <h1>خمسة كتب، تُحمَّل مجانًا</h1>
+  <h1>أربعة كتب، تُحمَّل مجانًا</h1>
   <p class="lead">اضغط على أي كتاب لتحميله كاملًا بصيغة PDF. لا تسجيل، ولا بريد إلكتروني، ولا مقابل.</p>
   <ul class="facts">
     <li>مجاني بالكامل</li>
@@ -157,24 +160,6 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
 </header>
 
 <main class="wrap">
-
-  <article class="book">
-    <figure class="cover">
-      <img src="covers/dalil.jpg" width="400" height="566" alt="غلاف دليل التاريخ الوطني" loading="eager" decoding="async">
-    </figure>
-    <div class="head">
-      <h2>دليل التاريخ الوطني</h2>
-      <p class="sub">الصف الثاني الثانوي · الترم كامل</p>
-    </div>
-    <div class="body">
-      <p class="desc">شرح مبسّط للمنهج كاملًا على ترتيب كتاب الوزارة: ست وحدات وأربعة وعشرون درسًا، مع التواريخ والمصطلحات والجداول وبنك أسئلة بإجاباته.</p>
-      <ul class="meta"><li>261 صفحة</li><li>مقاس A4</li><li>نسخة جديدة قيد الإعداد</li></ul>
-      <span class="btn btn--soon" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-        قريبًا
-      </span>
-    </div>
-  </article>
 
   <article class="book">
     <figure class="cover">
@@ -189,8 +174,9 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
       <ul class="meta"><li>298 صفحة</li><li>PDF</li><li>3.8 ميجابايت</li></ul>
       <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/tarikh-islami.pdf" download="التاريخ-الإسلامي.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل <span class="free">مجانًا</span>
+        <span class="lbl">تحميل</span> <span class="free">مجانًا</span>
       </a>
+      <p class="dl-note" hidden>بيتنزّل دلوقتي… لو مجاش بعد ثانيتين <a href="https://github.com/moffr77/maktaba/releases/download/v1.0/tarikh-islami.pdf">اضغط هنا</a>.</p>
     </div>
   </article>
 
@@ -207,8 +193,9 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
       <ul class="meta"><li>443 صفحة</li><li>PDF</li><li>2.7 ميجابايت</li></ul>
       <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-anbiya.pdf" download="قصص-الأنبياء.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل <span class="free">مجانًا</span>
+        <span class="lbl">تحميل</span> <span class="free">مجانًا</span>
       </a>
+      <p class="dl-note" hidden>بيتنزّل دلوقتي… لو مجاش بعد ثانيتين <a href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-anbiya.pdf">اضغط هنا</a>.</p>
     </div>
   </article>
 
@@ -225,8 +212,9 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
       <ul class="meta"><li>163 صفحة</li><li>PDF</li><li>2.0 ميجابايت</li></ul>
       <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-hub.pdf" download="قصص-الحب-الشهيرة.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل <span class="free">مجانًا</span>
+        <span class="lbl">تحميل</span> <span class="free">مجانًا</span>
       </a>
+      <p class="dl-note" hidden>بيتنزّل دلوقتي… لو مجاش بعد ثانيتين <a href="https://github.com/moffr77/maktaba/releases/download/v1.0/qisas-hub.pdf">اضغط هنا</a>.</p>
     </div>
   </article>
 
@@ -243,8 +231,9 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
       <ul class="meta"><li>298 صفحة</li><li>PDF</li><li>3.6 ميجابايت</li></ul>
       <a class="btn" href="https://github.com/moffr77/maktaba/releases/download/v1.0/idarat-aamal.pdf" download="إدارة-الأعمال.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل <span class="free">مجانًا</span>
+        <span class="lbl">تحميل</span> <span class="free">مجانًا</span>
       </a>
+      <p class="dl-note" hidden>بيتنزّل دلوقتي… لو مجاش بعد ثانيتين <a href="https://github.com/moffr77/maktaba/releases/download/v1.0/idarat-aamal.pdf">اضغط هنا</a>.</p>
     </div>
   </article>
 
@@ -255,5 +244,17 @@ footer p+p{margin-top:.45em;font-size:.79rem;color:#7a877f}
   <p>النسخ مجانية: يجوز نسخها وتوزيعها كما هي مع ذكر المؤلف والمصدر، ولا يجوز بيعها ولا استخدامها تجاريًا.</p>
 </footer>
 
+<script>
+document.querySelectorAll('.btn[href]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var n=b.parentNode.querySelector('.dl-note');
+    if(n){n.hidden=false}
+    var t=b.querySelector('.lbl');
+    if(t){t.textContent='بيتنزّل…'}
+    b.classList.add('is-loading');
+    setTimeout(function(){b.classList.remove('is-loading');if(t){t.textContent='تحميل'}},2500);
+  });
+});
+</script>
 </body>
 </html>
