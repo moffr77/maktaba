@@ -406,5 +406,5 @@ code{
   .progress-wrap{order:-1;flex:1 0 100%;min-width:0}
   .controls .btn{padding:7px 9px;font-size:12px}
   .controls .btn.primary{padding:8px 14px}
-  .board-badge{display:none}
+  .board-badge{display:block;max-width:46%;font-size:9px;padding:3px 7px;top:6px;left:6px}
 }

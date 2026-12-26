@@ -14,7 +14,8 @@
     wordMs: 360,
     drawShare: 0.55,
     labelDelay: 0.45,
-    maxExtraSpeechMs: 12000
+    maxExtraSpeechMs: 12000,
+    audioPadMs: 450
   };
 
   var COLORS = {
@@ -619,7 +620,8 @@
       var words = (String(s.say || '').trim().match(/\S+/g) || []).length;
       var speechEst = 800 + words * CFG.wordMs;
       var animNeed = n ? 520 + n * 430 : 600;
-      var dur = Math.max(Number(s.duration) || 0, CFG.minStepMs, animNeed + 700, speechEst);
+      var dur = Math.max(Number(s.duration) || 0, CFG.minStepMs, animNeed + 700, speechEst,
+                       (Number(s._audioMs) || 0) + CFG.audioPadMs);
       var drawWin = dur * CFG.drawShare;
       var per = n ? Math.min(1200, Math.max(480, (drawWin / n) * 0.95)) : 0;
       var stagger = n > 1 ? Math.max(0, (drawWin - per) / (n - 1)) : 0;
@@ -680,10 +682,84 @@
     resume: function () { if (this.synth) { try { this.synth.resume(); } catch (e) {} } }
   };
 
+  /* ------------------------ الصوت المسجّل (mp3) ------------------------
+     لو السكربت فيه audioDir أو الخطوة فيها audio، الملفات بتتحمّل الأول
+     ومدتها بتدخل في حساب مدة الخطوة، فالصوت ما بيتقطعش. */
+  var audio = {
+    els: {}, durs: {}, cur: -1, loading: false,
+    reset: function () {
+      this.stop();
+      this.els = {}; this.durs = {}; this.cur = -1; this.loading = false;
+    },
+    count: function () { return Object.keys(this.els).length; },
+    srcFor: function (script, st, i) {
+      if (st && st.audio) return st.audio;
+      if (script && script.audioDir) {
+        return String(script.audioDir).replace(/\/+$/, '') + '/' + (st.n || (i + 1)) + '.mp3';
+      }
+      return null;
+    },
+    preload: function (script, cb) {
+      var steps = (script && script.steps) || [];
+      var self = this, pending = 0, done = false;
+      function finish() { if (!done) { done = true; cb(); } }
+      steps.forEach(function (st, i) {
+        var src = self.srcFor(script, st, i);
+        if (!src) return;
+        // مدة معلنة في السكربت (audioMs) بتغلب القياس — أسرع وثابت
+        var declared = Number(st.audioMs) || (script.audioMs && Number(script.audioMs[st.n])) || 0;
+        var a = new Audio();
+        a.preload = 'auto';
+        if (declared) {
+          self.els[i] = a;
+          st._audioMs = declared;
+          self.durs[i] = declared;
+        } else {
+          pending++;
+          a.addEventListener('loadedmetadata', function () {
+            self.els[i] = a;   // بنسجّله بس لو الملف موجود فعلاً
+            self.durs[i] = isFinite(a.duration) ? a.duration * 1000 : 0;
+            st._audioMs = self.durs[i];
+            if (--pending <= 0) finish();
+          }, { once: true });
+          a.addEventListener('error', function () { if (--pending <= 0) finish(); }, { once: true });
+        }
+        a.src = src;
+      });
+      if (!pending) { finish(); return; }
+      setTimeout(finish, 4000);
+    },
+    play: function (i, offsetMs) {
+      this.stop();
+      var a = this.els[i];
+      if (!a) return;
+      this.cur = i;
+      try { a.currentTime = Math.max(0, (offsetMs || 0) / 1000); } catch (e) {}
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    },
+    pause: function () { var a = this.els[this.cur]; if (a) { try { a.pause(); } catch (e) {} } },
+    resume: function () {
+      var a = this.els[this.cur];
+      if (!a) return;
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+    },
+    stop: function () {
+      var a = this.els[this.cur];
+      if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+      this.cur = -1;
+    }
+  };
+
   function updateVoiceBadge() {
     if (!badgeEl) return;
     if (!speech.synth) { badgeEl.textContent = 'الصوت مش مدعوم - الشرح مكتوب'; badgeEl.className = 'board-badge warn'; return; }
     if (state.muted) { badgeEl.textContent = 'الصوت مقفول'; badgeEl.className = 'board-badge warn'; return; }
+    if (audio.count() > 0) {
+      badgeEl.textContent = 'الصوت: Charon (مسجّل)';
+      badgeEl.className = 'board-badge live';
+      return;
+    }
     var v = speech.pick();
     if (!v) { badgeEl.textContent = 'مفيش صوت عربي على الجهاز - الشرح مكتوب'; badgeEl.className = 'board-badge warn'; return; }
     badgeEl.textContent = 'الصوت: ' + (v.name || v.lang) + (speech.busy ? ' - بيتكلم' : '');
@@ -707,7 +783,10 @@
     highlightStep(i);
     updateStepLabel();
     state.guardUntil = Date.now() + st.dur + CFG.maxExtraSpeechMs;
-    if (!state.muted && !state.staticMode) speech.say(st.say);
+    if (!state.muted && !state.staticMode) {
+      if (audio.els[i]) audio.play(i, 0);
+      else speech.say(st.say);
+    }
   }
 
   function setCaption(text) {
@@ -792,7 +871,11 @@
     state.lastTs = 0;
     setPlayLabel();
     if (state.curStep < 0) enterStep(stepAt(state.elapsed));
-    else if (!state.muted) { speech.cancel(); speech.say(state.steps[state.curStep].say); }
+    else if (!state.muted) {
+      var stp = state.steps[state.curStep];
+      if (audio.els[state.curStep]) audio.play(state.curStep, state.elapsed - stp.start);
+      else { speech.cancel(); speech.say(stp.say); }
+    }
     schedule();
   }
 
@@ -800,12 +883,14 @@
     state.playing = false;
     unschedule();
     speech.cancel();
+    audio.pause();
     setPlayLabel();
   }
 
   function stop() {
     state.playing = false;
     unschedule();
+    audio.stop();
     setPlayLabel();
   }
 
@@ -845,7 +930,15 @@
     setCaption(state.steps[i] ? state.steps[i].say : '');
     highlightStep(i);
     updateStepLabel();
-    if (speak && wasPlaying) { state.playing = true; state.lastTs = 0; state.guardUntil = Date.now() + 20000; if (!state.muted) speech.say(state.steps[i].say); schedule(); }
+    if (speak && wasPlaying) {
+      state.playing = true; state.lastTs = 0; state.guardUntil = Date.now() + 20000;
+      if (!state.muted) {
+        var stq = state.steps[i];
+        if (audio.els[i]) audio.play(i, state.elapsed - stq.start);
+        else speech.say(stq.say);
+      }
+      schedule();
+    }
   }
 
   function jumpStep(dir) {
@@ -964,6 +1057,11 @@
     opts = opts || {};
     stop();
     speech.cancel();
+    audio.reset();
+    audio.preload(script, function () { applyScript(script, opts); });
+  }
+
+  function applyScript(script, opts) {
     state.script = script;
     var tl = buildTimeline(script);
     state.steps = tl.steps;
@@ -1259,7 +1357,17 @@
     window.chalkboard = {
       loadScript: function (obj) { return addScript(obj); },
       loadText: loadText,
-      state: state
+      state: state,
+      audio: audio,          // للتشخيص: عدد الملفات المحمّلة وحالة التشغيل
+      audioInfo: function () {
+        var i = audio.cur, a = audio.els[i];
+        return {
+          loaded: audio.count(), cur: i,
+          paused: a ? a.paused : null,
+          time: a ? Number(a.currentTime.toFixed(2)) : null,
+          dur: a && isFinite(a.duration) ? Number(a.duration.toFixed(2)) : null
+        };
+      }
     };
 
     document.getElementById('btnFile').addEventListener('click', function () { fileInput.click(); });
