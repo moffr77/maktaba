@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>السبورة - رسم وشرح من سكربت JSON</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">✎</span>
+    <div class="brand-txt">
+      <h1>السبورة</h1>
+      <p>سكربت JSON يدخل، رسم متحرك وشرح عربي يطلع</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <label class="field">
+      <span>الدرس</span>
+      <select id="scriptSelect"></select>
+    </label>
+    <button id="btnFile" class="btn ghost" title="حمّل ملف JSON من جهازك">📂 ملف JSON</button>
+    <button id="btnPaste" class="btn ghost" title="الصق السكربت كنص">✎ لصق سكربت</button>
+    <button id="btnHelp" class="btn ghost" title="صيغة السكربت">؟ الصيغة</button>
+    <label class="switch" title="لو مقفول: الشرح يظهر كنص بس">
+      <input type="checkbox" id="muteChk" checked>
+      <span>الصوت</span>
+    </label>
+    <label class="switch" title="x=0 يبقى على أقصى اليمين - زي اتجاه القراءة العربي">
+      <input type="checkbox" id="mirrorChk" checked>
+      <span>من اليمين</span>
+    </label>
+    <label class="field">
+      <span>السرعة</span>
+      <select id="speedSelect">
+        <option value="0.75">٠٫٧٥×</option>
+        <option value="1" selected>١×</option>
+        <option value="1.25">١٫٢٥×</option>
+        <option value="1.5">١٫٥×</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <section class="board-wrap">
+    <div class="board-frame" id="frame">
+      <canvas id="board"></canvas>
+      <div class="board-badge" id="badge">جاهز</div>
+      <div class="drop-zone" id="dropZone"><div>سيب ملف <b>JSON</b> هنا</div></div>
+    </div>
+
+    <div class="caption" id="caption"></div>
+
+    <div class="controls">
+      <button id="btnPlay" class="btn primary"><span class="ico">▶</span> تشغيل</button>
+      <button id="btnReplay" class="btn">↺ إعادة</button>
+      <button id="btnPrev" class="btn small" title="الخطوة اللي فاتت">السابق</button>
+      <button id="btnNext" class="btn small" title="الخطوة اللي بعدها">التالي</button>
+
+      <div class="progress-wrap">
+        <div class="seek" id="seekBar" role="slider" aria-label="شريط التقدم">
+          <div class="fill" id="fill"></div>
+        </div>
+        <div class="meta">
+          <span id="stepLabel">الخطوة ٠ من ٠</span>
+          <span id="timeLabel">٠:٠٠ / ٠:٠٠</span>
+        </div>
+      </div>
+
+      <div class="exports">
+        <button id="btnPng" class="btn ghost">PNG</button>
+        <button id="btnPdf" class="btn ghost">PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <h2>الخطوات</h2>
+    <ol id="stepList" class="steps"></ol>
+    <p class="hint">دوس على أي خطوة تنطّ لها. المسافة = تشغيل/إيقاف.</p>
+  </aside>
+</main>
+
+<!-- لصق سكربت -->
+<div class="modal" id="pasteModal" hidden>
+  <div class="sheet">
+    <h3>الصق سكربت JSON</h3>
+    <p class="muted">أي سكربت بالصيغة اللي في «الصيغة» بيشتغل على طول - مفيش محتوى متثبّت في الكود.</p>
+    <textarea id="jsonInput" spellcheck="false" placeholder='{"title":"درس","steps":[{"n":1,"say":"...","draw":[{"op":"circle","cx":0.5,"cy":0.5,"r":0.1,"label":"..."}]}]}'></textarea>
+    <div class="err" id="pasteErr"></div>
+    <div class="row">
+      <button id="btnLoadJson" class="btn primary">حمّل السكربت</button>
+      <button class="btn" data-close>إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- الصيغة -->
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet wide">
+    <h3>صيغة السكربت</h3>
+    <pre class="code">{
+  "title": "دورة الماء",
+  "steps": [
+    {
+      "n": 1,
+      "say": "الشمس بتسخّن الماية",
+      "duration": 3000,
+      "draw": [
+        { "op": "circle", "cx": 0.62, "cy": 0.3, "r": 0.06, "label": "الشمس" },
+        { "op": "arrow", "from": [0.45, 0.62], "to": [0.45, 0.4], "label": "بخار الماء" }
+      ]
+    }
+  ]
+}</pre>
+    <p class="muted">«say» هي الجملة اللي تتقال وتظهر تحت السبورة. «duration» اختياري (مدة الخطوة بالملي ثانية).</p>
+    <div class="grid2">
+      <div>
+        <h4>العمليات</h4>
+        <ul class="list">
+          <li><code>circle</code> - cx, cy, r</li>
+          <li><code>line</code> / <code>arrow</code> - from, to</li>
+          <li><code>rect</code> - from, to (أو x, y, w, h)</li>
+          <li><code>path</code> - points: [[x,y], …] و <code>smooth: true</code> اختياري</li>
+          <li><code>text</code> - x, y, text, size</li>
+          <li><code>wave</code> - from, to, amp, cycles</li>
+        </ul>
+      </div>
+      <div>
+        <h4>اختياري لأي عنصر</h4>
+        <ul class="list">
+          <li><code>color</code>: chalk | warm | sky | green | pink | أي hex</li>
+          <li><code>width</code> - سُمك الخط</li>
+          <li><code>fill: true</code> - تعبئة خفيفة</li>
+          <li><code>label</code> - الليبل (بيظهر بعد الرسم)</li>
+          <li><code>labelSide</code>: right (افتراضي) | left | top | bottom</li>
+          <li><code>labelAt</code>: [x, y] - مكان ثابت للّيبل</li>
+          <li><code>labelSize</code> - حجم الليبل</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">الإحداثيات من ٠ لـ ١. مع «من اليمين» شغّالة، x=٠ يبقى على أقصى يمين السبورة.</p>
+    <div class="row"><button class="btn" data-close>تمام</button></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+<script src="assets/examples.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
