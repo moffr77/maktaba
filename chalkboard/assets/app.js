@@ -149,7 +149,7 @@
   }
 
   function drawTitle(g, P) {
-    var t = state.script ? state.script.title : '';
+    var t = state.script ? (state.script.title || state.script.lesson || '') : '';
     if (!t) return;
     var size = Math.min(P.W * 0.042, P.H * 0.075);
     g.save();
@@ -263,6 +263,107 @@
   }
 
   var _lastBox = null;
+  var labelBoxes = [];   // مستطيلات الليبلز المرسومة في الفريم، عشان نمنع التراكب
+  var elementBoxes = []; // الأشكال المرسومة في الفريم، عشان الليبل يتجنّبها
+
+  // بنسجّل صندوق الشكل النهائي (مش المتحرك) عشان الليبل يفضل ثابت
+  function registerObstacle(P, el) {
+    if (!el || !el.op) return;
+    var pad = Math.max(4, P.u * 0.008);
+    var b = null, hole = null, bb;
+    if (el.op === 'circle') {
+      var c = px(P, [el.cx || 0, el.cy || 0]), r = (el.r || 0.05) * P.u;
+      b = [c[0] - r - pad, c[1] - r - pad, c[0] + r + pad, c[1] + r + pad];
+      var ri = r - pad * 3;
+      if (ri > 34) hole = [c[0] - ri, c[1] - ri, c[0] + ri, c[1] + ri];
+    } else if (el.op === 'rect') {
+      var p0 = el.from ? ptOf(P, el.from) : px(P, [el.x || 0, el.y || 0]);
+      var p1 = el.to ? ptOf(P, el.to) : px(P, [(el.x || 0) + (el.w || 0.2), (el.y || 0) + (el.h || 0.2)]);
+      var rx0 = Math.min(p0[0], p1[0]), rx1 = Math.max(p0[0], p1[0]);
+      var ry0 = Math.min(p0[1], p1[1]), ry1 = Math.max(p0[1], p1[1]);
+      b = [rx0 - pad, ry0 - pad, rx1 + pad, ry1 + pad];
+      if (rx1 - rx0 > 90 && ry1 - ry0 > 40) hole = [rx0 + pad * 2, ry0 + pad * 2, rx1 - pad * 2, ry1 - pad * 2];
+    } else if (el.op === 'line' || el.op === 'arrow') {
+      var la = el.from ? ptOf(P, el.from) : px(P, [el.x1 || 0, el.y1 || 0]);
+      var lb = el.to ? ptOf(P, el.to) : px(P, [el.x2 || 0, el.y2 || 0]);
+      bb = bbox([la, lb]);
+      b = [bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad];
+    } else if (el.op === 'path') {
+      var raw = (el.points || []).map(function (p) { return px(P, p); });
+      if (!raw.length) return;
+      if (el.closed) raw = raw.concat([raw[0]]);
+      var pts2 = el.smooth ? smooth(raw, 12) : raw;
+      bb = bbox(pts2);
+      b = [bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad];
+      if (el.closed && bb[2] - bb[0] > 90 && bb[3] - bb[1] > 40)
+        hole = [bb[0] + pad * 2, bb[1] + pad * 2, bb[2] - pad * 2, bb[3] - pad * 2];
+    } else if (el.op === 'wave') {
+      var wa, wb;
+      if (el.from && el.to) { wa = ptOf(P, el.from); wb = ptOf(P, el.to); }
+      else {
+        var wx = el.x || 0, wy = el.y || 0, ww = el.w || 0.4, wh = el.h || 0.1;
+        wa = px(P, [wx, wy + wh / 2]); wb = px(P, [wx + ww, wy + wh / 2]);
+      }
+      var amp = (el.amp || (el.h ? el.h * 0.28 : 0.012)) * P.u;
+      b = [Math.min(wa[0], wb[0]) - pad, Math.min(wa[1], wb[1]) - amp - pad,
+           Math.max(wa[0], wb[0]) + pad, Math.max(wa[1], wb[1]) + amp + pad];
+    }
+    if (b) elementBoxes.push({ b: b, hole: hole, el: el });
+  }
+
+  function elHits(b, owner) {
+    for (var i = 0; i < elementBoxes.length; i++) {
+      var o = elementBoxes[i];
+      if (owner && o.el === owner) continue;
+      var t = o.b;
+      if (!(b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue;
+      if (o.hole) {
+        var h = o.hole;
+        if (b[0] >= h[0] && b[2] <= h[2] && b[1] >= h[1] && b[3] <= h[3]) continue;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function lblBox(x, y, maxW, blockH, align) {
+    var x0 = align === 'center' ? x - maxW / 2 : (align === 'right' ? x - maxW : x);
+    return [x0, y - blockH / 2, x0 + maxW, y + blockH / 2];
+  }
+  function lblHits(b) {
+    for (var i = 0; i < labelBoxes.length; i++) {
+      var o = labelBoxes[i];
+      if (b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4) return true;
+    }
+    return false;
+  }
+  function fitIn(x, y, maxW, blockH, align, P) {
+    var L = P.x + 6, R = P.x + P.w - 6, T = P.y + 4, B = P.y + P.h - 4;
+    var cx = (L + R) / 2, cy = (T + B) / 2;
+    if (align === 'center') x = (R - L > maxW) ? clamp(x, L + maxW / 2, R - maxW / 2) : cx;
+    else if (align === 'right') x = (R - L > maxW) ? clamp(x, L + maxW, R) : cx;
+    else x = (R - L > maxW) ? clamp(x, L, R - maxW) : cx;
+    y = (B - T > blockH) ? clamp(y, T + blockH / 2, B - blockH / 2) : cy;
+    return [x, y];
+  }
+  // لو المكان مشغول، نزحزح لأقرب مكان فاضي (تحت/فوق/جنب)
+  // لو المكان مشغول (ليبل تاني أو شكل مرسوم)، نزحزحه لأقرب مكان فاضي — ٤ محاولات
+  function placeLabel(x, y, maxW, blockH, align, P, avoid, owner) {
+    var f = fitIn(x, y, maxW, blockH, align, P);
+    x = f[0]; y = f[1];
+    function free(bx, by) {
+      var b = lblBox(bx, by, maxW, blockH, align);
+      return !lblHits(b) && !elHits(b, owner);
+    }
+    if (!avoid || free(x, y)) return [x, y];
+    var stepY = blockH + 10, stepX = Math.min(maxW * 0.55, P.w * 0.1) + 12;
+    var tries = [[0, stepY], [0, -stepY], [stepX, 0], [-stepX, 0]];
+    for (var i = 0; i < tries.length; i++) {
+      var c = fitIn(x + tries[i][0], y + tries[i][1], maxW, blockH, align, P);
+      if (free(c[0], c[1])) return c;
+    }
+    return [x, y];
+  }
   function auditBox(kind, box) {
     _lastBox = box;
     if (state.audit) state.audit.push({ kind: kind, box: box });
@@ -275,7 +376,7 @@
     var t = clamp((lt - CFG.labelDelay) / (1 - CFG.labelDelay), 0, 1);
     if (t <= 0 || !el.label) return;
     var e = easeOutCubic(t);
-    var size = (el.labelSize || 0.042) * P.u;
+    var size = Math.min((el.labelSize || 0.042) * P.u, P.w * 0.028);
     var lines = String(el.label).split('\n');
     var lh = size * 1.3;
     g.save();
@@ -290,9 +391,19 @@
     var side = el.labelSide || 'right';
     var ax, ay, align;
 
+    // لو العنصر كبير والليبل يدخل جواه، نكتبه في النص (زي وعاء أو دايرة)
+    if (!el.labelAt && !el.labelSide && (el.op === 'rect' || el.op === 'circle')) {
+      var bw = box[2] - box[0], bh = box[3] - box[1];
+      if (bw > maxW + 16 && bh > blockH + 12) side = 'inside';
+    }
+
     if (el.labelAt) {
       var p = px(P, el.labelAt);
       ax = p[0]; ay = p[1]; align = 'center';
+    } else if (side === 'inside') {
+      ax = (box[0] + box[2]) / 2;
+      ay = (box[1] + box[3]) / 2;
+      align = 'center';
     } else {
       if (side === 'right' || side === 'left') {
         ay = (box[1] + box[3]) / 2;
@@ -314,9 +425,9 @@
       }
     }
 
-    if (align === 'center') ax = clamp(ax, maxW / 2 + 8, P.W - maxW / 2 - 8);
-    else if (align === 'right') ax = clamp(ax, maxW + 8, P.W - 8);
-    ay = clamp(ay, blockH / 2 + 6, P.H - blockH / 2 - 6);
+    var placed = placeLabel(ax, ay, maxW, blockH, align, P, !el.labelAt, el);
+    ax = placed[0]; ay = placed[1];
+    labelBoxes.push(lblBox(ax, ay, maxW, blockH, align));
 
     g.globalAlpha = e;
     g.shadowColor = 'rgba(0,0,0,0.85)';
@@ -367,7 +478,8 @@
     }
 
     else if (el.op === 'line' || el.op === 'arrow') {
-      var a = ptOf(P, el.from), b = ptOf(P, el.to);
+      var a = el.from ? ptOf(P, el.from) : px(P, [el.x1 || 0, el.y1 || 0]);
+      var b = el.to ? ptOf(P, el.to) : px(P, [el.x2 || 0, el.y2 || 0]);
       chalkStroke(g, [a, b], t, col, lwAbs, idx + 1);
       if (el.op === 'arrow') arrowHead(g, a, b, Math.max(9, P.u * 0.038), col, t);
       anchor = [(a[0] + b[0]) / 2, Math.min(a[1], b[1])];
@@ -405,8 +517,13 @@
     }
 
     else if (el.op === 'wave') {
-      var wa = ptOf(P, el.from), wb = ptOf(P, el.to);
-      var amp = (el.amp || 0.012) * P.u;
+      var wa, wb;
+      if (el.from && el.to) { wa = ptOf(P, el.from); wb = ptOf(P, el.to); }
+      else {
+        var wx = el.x || 0, wy = el.y || 0, ww = el.w || 0.4, wh = el.h || 0.1;
+        wa = px(P, [wx, wy + wh / 2]); wb = px(P, [wx + ww, wy + wh / 2]);
+      }
+      var amp = (el.amp || (el.h ? el.h * 0.28 : 0.012)) * P.u;
       var cyc = el.cycles || 3;
       var N = 90, wp = [];
       var dx = wb[0] - wa[0], dy = wb[1] - wa[1];
@@ -425,7 +542,9 @@
     else if (el.op === 'text') {
       var tp = px(P, [el.x || 0, el.y || 0]);
       var size = (el.size || 0.045) * P.u;
-      var lines = String(el.text || '').split('\n');
+      // بعض السكربتات بتحط الكلام في label بدل text
+      var content = (el.text !== undefined && el.text !== null) ? el.text : (el.label || '');
+      var lines = String(content).split('\n');
       var lh = size * 1.28;
       var e2 = easeOutCubic(clamp(t, 0, 1));
       g.save();
@@ -437,17 +556,21 @@
       g.fillStyle = col;
       g.shadowColor = 'rgba(0,0,0,0.7)';
       g.shadowBlur = size * 0.4;
-      var top = tp[1] - (lines.length - 1) * lh / 2 + (1 - e2) * size * 0.35;
       var maxW2 = 0;
-      lines.forEach(function (l, i3) {
-        maxW2 = Math.max(maxW2, g.measureText(l).width);
-        g.fillText(l, tp[0], top + i3 * lh);
-      });
+      lines.forEach(function (l) { maxW2 = Math.max(maxW2, g.measureText(l).width); });
+      var blockH2 = lines.length * lh;
+      var pl = placeLabel(tp[0], tp[1], maxW2, blockH2, 'center', P, true, el);
+      var tx = pl[0], ty = pl[1];
+      var top = ty - blockH2 / 2 + lh / 2 + (1 - e2) * size * 0.35;
+      lines.forEach(function (l, i3) { g.fillText(l, tx, top + i3 * lh); });
       g.restore();
-      anchor = [tp[0], tp[1] - lines.length * lh / 2];
-      auditBox('text', [tp[0] - maxW2 / 2, tp[1] - lines.length * lh / 2, tp[0] + maxW2 / 2, tp[1] + lines.length * lh / 2]);
+      anchor = [tx, ty - blockH2 / 2];
+      var tb = lblBox(tx, ty, maxW2, blockH2, 'center');
+      auditBox('text', tb);
+      labelBoxes.push(tb);
     }
 
+    if (el.op === 'text' && (el.text === undefined || el.text === null)) return;
     drawLabel(g, P, el, t, anchor);
   }
 
@@ -461,6 +584,18 @@
     drawTitle(g, P);
 
     var t = clamp(elapsed, 0, state.total);
+    labelBoxes.length = 0;
+    elementBoxes.length = 0;
+    // نسجّل الأشكال الظاهرة الأول، عشان أي ليبل في الفريم يعرف يتجنّبها
+    for (var i0 = 0; i0 < state.steps.length; i0++) {
+      var st0 = state.steps[i0];
+      if (t < st0.start) break;
+      var se0 = Math.min(t, st0.end) - st0.start;
+      for (var k0 = 0; k0 < st0.items.length; k0++) {
+        var it0 = st0.items[k0];
+        if (clamp((se0 - it0.start) / it0.dur, 0, 1) > 0.2) registerObstacle(P, it0.el);
+      }
+    }
     var idx = 0;
     for (var i = 0; i < state.steps.length; i++) {
       var st = state.steps[i];
@@ -859,10 +994,25 @@
     });
   }
 
+  /* قاعدة المحتوى: ٨ عناصر مرسومة كحد أقصى للسبورة الواحدة.
+     الأمثلة الجاهزة معلّمة demo:true فهي مستثناة (سبورات استعراض). */
+  var MAX_ELEMENTS = 8;
+  function countElements(obj) {
+    var n = 0;
+    (obj.steps || []).forEach(function (s) { n += (s.draw || []).filter(Boolean).length; });
+    return n;
+  }
+
   function validateScript(obj) {
     var errs = [];
+    if (Array.isArray(obj)) return [];
     if (!obj || typeof obj !== 'object') return ['السكربت لازم يكون كائن JSON'];
     if (!Array.isArray(obj.steps) || !obj.steps.length) errs.push('لازم يكون فيه خطوات steps');
+    var total = countElements(obj);
+    if (!obj.demo && total > MAX_ELEMENTS) {
+      errs.push('السكربت فيه ' + total + ' عنصر مرسوم، والحد الأقصى ' + MAX_ELEMENTS +
+        ' عناصر للسبورة الواحدة. قلّل العناصر (أو دمج المتقارب منها) وسيب التفاصيل للشرح.');
+    }
     (obj.steps || []).forEach(function (s, i) {
       if (!Array.isArray(s.draw)) errs.push('الخطوة ' + (i + 1) + ': draw لازم تكون مصفوفة');
       (s.draw || []).forEach(function (el, k) {
@@ -939,6 +1089,15 @@
       ] }] };
       var extErrs = window.chalkboard.loadText(JSON.stringify(ext));
       out.push('externalLoad=' + (extErrs.length ? 'FAIL ' + extErrs.join(';') : 'ok steps=' + state.steps.length));
+      // قاعدة الـ٨ عناصر: سكربت فيه ٩ لازم يترفض، وواحد فيه ٨ يعدي
+      var nine = { title: 'cap', steps: [{ draw: [] }] };
+      for (var z = 0; z < 9; z++) nine.steps[0].draw.push({ op: 'text', x: 0.5, y: 0.5, text: 'x' });
+      var capErrs = validateScript(nine);
+      var eight = { title: 'cap8', steps: [{ draw: [] }] };
+      for (var z2 = 0; z2 < 8; z2++) eight.steps[0].draw.push({ op: 'text', x: 0.5, y: 0.5, text: 'x' });
+      var capOk = validateScript(eight);
+      out.push('cap8=' + (capErrs.length ? 'rejects9' : 'FAIL-no-reject') + '/' + (capOk.length ? 'FAIL-8' : 'accepts8'));
+      if (!capErrs.length || capOk.length) ok = false;
       if (extErrs.length) ok = false;
     } catch (e) {
       out.push('externalLoad=EXC ' + e.message);
@@ -998,7 +1157,7 @@
     window.CHALK_EXAMPLES.forEach(function (sc, i) {
       var o = document.createElement('option');
       o.value = String(i);
-      o.textContent = sc.title;
+      o.textContent = scriptName(sc, i);
       scriptSelect.appendChild(o);
     });
 
@@ -1052,19 +1211,32 @@
     var fileInput = document.getElementById('fileInput');
     var errEl = document.getElementById('pasteErr');
 
+    function scriptName(obj, idx) {
+      return obj.title || obj.lesson || ('سكربت ' + arNum(idx + 1));
+    }
+
     function addScript(obj, note) {
+      // ملف فيه أكتر من درس (مصفوفة) بيتحمّل كله مرة واحدة
+      if (Array.isArray(obj)) {
+        var errsAll = [];
+        obj.forEach(function (one) {
+          var e = addScript(one);
+          if (e.length) errsAll = errsAll.concat(e);
+        });
+        return errsAll;
+      }
       var errs = validateScript(obj);
       if (errs.length) return errs;
       var idx = window.CHALK_EXAMPLES.length;
-      if (!obj.title) obj.title = 'سكربت ' + arNum(idx + 1);
+      if (!obj.title && !obj.lesson) obj.title = scriptName(obj, idx);
       window.CHALK_EXAMPLES.push(obj);
       var o = document.createElement('option');
       o.value = String(idx);
-      o.textContent = obj.title;
+      o.textContent = scriptName(obj, idx);
       scriptSelect.appendChild(o);
       scriptSelect.value = String(idx);
       loadScript(obj, { static: true });
-      flash(note || ('اتحمّل: ' + obj.title));
+      flash(note || ('اتحمّل: ' + scriptName(obj, idx)));
       return [];
     }
 

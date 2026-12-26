@@ -410,7 +410,8 @@ window.CHALK_EXAMPLES = [
         }
       ]
     }
-  ]
+  ],
+  "demo": true
 },
 {
   "id": "cell",
@@ -710,6 +711,7 @@ window.CHALK_EXAMPLES = [
         }
       ]
     }
-  ]
+  ],
+  "demo": true
 }
 ];

@@ -386,3 +386,25 @@ code{
 /* الأرقام والوقت: اتجاه LTR عشان «٠:١٢ / ٠:٢٤» تظهر صح */
 #timeLabel{direction:ltr;unicode-bidi:isolate}
 #stepLabel{direction:rtl}
+
+/* ------------------------------ موبايل ------------------------------ */
+@media (max-width:560px){
+  .topbar{padding:10px 12px;gap:10px}
+  .brand-txt h1{font-size:17px}
+  .logo{width:36px;height:36px;font-size:19px}
+  .tools{gap:8px;width:100%}
+  .tools .field{flex:1 1 auto}
+  .tools .field select{width:100%;min-width:0}
+  .switch{font-size:11px;padding:5px 8px}
+  .stage{flex-direction:column;padding:10px;gap:10px}
+  .side{width:auto;flex:0 0 auto;max-height:none;padding:10px}
+  .side .steps{max-height:42vh}
+  .board-wrap{flex:0 0 auto;gap:10px}
+  .board-frame{flex:0 0 auto;aspect-ratio:4/3;min-height:0;border-width:8px}
+  .caption{font-size:15px;min-height:0;padding:9px 12px;line-height:1.55}
+  .controls{padding:8px;gap:8px}
+  .progress-wrap{order:-1;flex:1 0 100%;min-width:0}
+  .controls .btn{padding:7px 9px;font-size:12px}
+  .controls .btn.primary{padding:8px 14px}
+  .board-badge{display:none}
+}
